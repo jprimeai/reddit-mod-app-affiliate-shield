@@ -1,0 +1,414 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "affiliate-shield",
+  "permissions": {
+    "redis": true,
+    "http": {
+      "enable": true,
+      "domains": [
+        "bit.ly",
+        "amzn.to",
+        "t.co",
+        "tinyurl.com",
+        "ow.ly",
+        "buff.ly",
+        "geni.us",
+        "sovrn.co",
+        "discord.com",
+        "discordapp.com",
+        "hooks.slack.com"
+      ]
+    }
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "inline": true,
+        "entry": "splash.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "settings": {
+    "subreddit": {
+      "enabled": {
+        "type": "boolean",
+        "label": "Enable Affiliate Shield",
+        "defaultValue": true
+      },
+      "autoScanPosts": {
+        "type": "boolean",
+        "label": "Automatically scan new posts",
+        "defaultValue": true
+      },
+      "autoScanComments": {
+        "type": "boolean",
+        "label": "Automatically scan new comments",
+        "defaultValue": true
+      },
+      "autoScanEdits": {
+        "type": "boolean",
+        "label": "Automatically scan post and comment edits",
+        "defaultValue": true
+      },
+      "autoScanReports": {
+        "type": "boolean",
+        "label": "Scan posts and comments when they are reported",
+        "defaultValue": true
+      },
+      "compliancePreset": {
+        "type": "select",
+        "label": "Compliance preset (overrides actions when not Custom)",
+        "options": [
+          { "label": "Custom", "value": "custom" },
+          { "label": "Strict commerce", "value": "strict_commerce" },
+          { "label": "Report only", "value": "report_only" },
+          { "label": "Warn first", "value": "warn_first" },
+          { "label": "Links banned", "value": "links_banned" }
+        ],
+        "defaultValue": "custom"
+      },
+      "humanInTheLoop": {
+        "type": "boolean",
+        "label": "Human-in-the-loop (downgrade remove/spam/lock to report)",
+        "defaultValue": false
+      },
+      "enabledNetworks": {
+        "type": "multiSelect",
+        "label": "Affiliate networks to detect",
+        "options": [
+          { "label": "Amazon", "value": "amazon" },
+          { "label": "eBay", "value": "ebay" },
+          { "label": "Affiliate networks", "value": "affiliate_networks" },
+          { "label": "URL shorteners", "value": "shorteners" },
+          { "label": "Generic tracking params", "value": "tracking_params" }
+        ],
+        "defaultValue": ["amazon", "ebay", "affiliate_networks", "shorteners", "tracking_params"]
+      },
+      "minConfidenceToAction": {
+        "type": "select",
+        "label": "Minimum confidence to take action",
+        "options": [
+          { "label": "Low", "value": "low" },
+          { "label": "Medium", "value": "medium" },
+          { "label": "High", "value": "high" }
+        ],
+        "defaultValue": "medium"
+      },
+      "cleanLinkMode": {
+        "type": "boolean",
+        "label": "Include cleaned non-affiliate URLs in warning comments",
+        "defaultValue": false
+      },
+      "sensitivity": {
+        "type": "select",
+        "label": "Detection sensitivity",
+        "options": [
+          { "label": "Known affiliate networks only", "value": "networks_only" },
+          { "label": "Standard", "value": "standard" },
+          { "label": "Strict (includes more tracking params)", "value": "strict" }
+        ],
+        "defaultValue": "standard"
+      },
+      "postAction": {
+        "type": "select",
+        "label": "Action when affiliate links are found in posts",
+        "options": [
+          { "label": "Report to moderators", "value": "report" },
+          { "label": "Remove post", "value": "remove" },
+          { "label": "Mark as spam", "value": "spam" },
+          { "label": "Lock post", "value": "lock" },
+          { "label": "Warn via comment", "value": "warn" },
+          { "label": "Scan only (no action)", "value": "none" }
+        ],
+        "defaultValue": "report"
+      },
+      "commentAction": {
+        "type": "select",
+        "label": "Action when affiliate links are found in comments",
+        "options": [
+          { "label": "Report to moderators", "value": "report" },
+          { "label": "Remove comment", "value": "remove" },
+          { "label": "Mark as spam", "value": "spam" },
+          { "label": "Lock comment", "value": "lock" },
+          { "label": "Warn via reply", "value": "warn" },
+          { "label": "Scan only (no action)", "value": "none" }
+        ],
+        "defaultValue": "report"
+      },
+      "linkPostAction": {
+        "type": "select",
+        "label": "Action for link-only posts with affiliate URLs",
+        "options": [
+          { "label": "Report to moderators", "value": "report" },
+          { "label": "Remove post", "value": "remove" },
+          { "label": "Mark as spam", "value": "spam" },
+          { "label": "Lock post", "value": "lock" },
+          { "label": "Warn via comment", "value": "warn" },
+          { "label": "Scan only (no action)", "value": "none" }
+        ],
+        "defaultValue": "report"
+      },
+      "customAffiliateDomains": {
+        "type": "string",
+        "label": "Additional affiliate domains to block (comma-separated)",
+        "validationEndpoint": "/internal/settings/validate-domains",
+        "defaultValue": ""
+      },
+      "allowedDomains": {
+        "type": "string",
+        "label": "Allowed domains whitelist (comma-separated)",
+        "validationEndpoint": "/internal/settings/validate-domains",
+        "defaultValue": ""
+      },
+      "allowedUsers": {
+        "type": "string",
+        "label": "Allowed usernames (comma-separated, without u/)",
+        "validationEndpoint": "/internal/settings/validate-users",
+        "defaultValue": ""
+      },
+      "excludeModerators": {
+        "type": "boolean",
+        "label": "Skip moderators",
+        "defaultValue": true
+      },
+      "excludeApprovedSubmitters": {
+        "type": "boolean",
+        "label": "Skip approved submitters",
+        "defaultValue": false
+      },
+      "minimumKarma": {
+        "type": "number",
+        "label": "Only enforce on users with at least this much karma (0 = disabled)",
+        "defaultValue": 0
+      },
+      "minimumAccountAgeDays": {
+        "type": "number",
+        "label": "Only enforce on accounts at least this many days old (0 = disabled)",
+        "defaultValue": 0
+      },
+      "resolveShortUrls": {
+        "type": "boolean",
+        "label": "Resolve short URLs before scanning",
+        "defaultValue": false
+      },
+      "notifyModMail": {
+        "type": "boolean",
+        "label": "Send mod mail notification on matches",
+        "defaultValue": false
+      },
+      "postRemovalComment": {
+        "type": "boolean",
+        "label": "Post an explanatory comment when removing content",
+        "defaultValue": false
+      },
+      "distinguishRemovalComment": {
+        "type": "boolean",
+        "label": "Distinguish bot warning comments",
+        "defaultValue": true
+      },
+      "stickyRemovalComment": {
+        "type": "boolean",
+        "label": "Sticky bot warning comments",
+        "defaultValue": false
+      },
+      "customReportReason": {
+        "type": "string",
+        "label": "Custom report reason (optional)",
+        "defaultValue": ""
+      },
+      "customRemovalComment": {
+        "type": "string",
+        "label": "Custom warning/removal comment text",
+        "defaultValue": "Affiliate links are not allowed in this community. Please repost without affiliate tracking parameters."
+      },
+      "publicRulesText": {
+        "type": "string",
+        "label": "Public rules text shown on the app splash screen",
+        "defaultValue": "This community uses Affiliate Shield to detect affiliate links in posts and comments."
+      },
+      "wikiUrl": {
+        "type": "string",
+        "label": "Optional community rules/wiki URL",
+        "defaultValue": ""
+      },
+      "strikeEscalationEnabled": {
+        "type": "boolean",
+        "label": "Enable strike-based escalation for repeat offenders",
+        "defaultValue": false
+      },
+      "strikeThreshold": {
+        "type": "number",
+        "label": "Strike count before automatic removal",
+        "validationEndpoint": "/internal/settings/validate-threshold",
+        "defaultValue": 3
+      },
+      "strikeDecayDays": {
+        "type": "number",
+        "label": "Days before strikes decay to zero (0 = never)",
+        "defaultValue": 90
+      },
+      "dedupWindowMinutes": {
+        "type": "number",
+        "label": "Minutes before the same content can be actioned again",
+        "defaultValue": 60
+      },
+      "scheduledScanEnabled": {
+        "type": "boolean",
+        "label": "Enable daily scheduled scan of recent posts",
+        "defaultValue": true
+      },
+      "bulkScanHours": {
+        "type": "number",
+        "label": "Hours of recent posts to include in bulk/scheduled scans",
+        "validationEndpoint": "/internal/settings/validate-bulk-hours",
+        "defaultValue": 24
+      },
+      "weeklyDigestEnabled": {
+        "type": "boolean",
+        "label": "Send weekly mod digest with scan stats",
+        "defaultValue": true
+      },
+      "webhookUrl": {
+        "type": "string",
+        "label": "Webhook URL for match notifications (Discord/Slack)",
+        "defaultValue": ""
+      },
+      "showPublicStats": {
+        "type": "boolean",
+        "label": "Show detailed stats on splash screen",
+        "defaultValue": true
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Scan for affiliate links",
+        "description": "Check this post for affiliate links",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/scan-affiliate-links"
+      },
+      {
+        "label": "Scan all comments on post",
+        "description": "Scan every comment on this post for affiliate links",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/scan-post-comments"
+      },
+      {
+        "label": "Scan post thread (deep)",
+        "description": "Scan post and all nested comments for affiliate links",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/scan-post-thread"
+      },
+      {
+        "label": "Appeal & whitelist domain",
+        "description": "Approve content and temporarily whitelist matched domain",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/appeal-whitelist"
+      },
+      {
+        "label": "Approve content",
+        "description": "Approve this post (undo removal)",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/approve-content"
+      },
+      {
+        "label": "Self-check links",
+        "description": "Check this post for affiliate links without taking action",
+        "location": "post",
+        "forUserType": "user",
+        "endpoint": "/internal/menu/self-check"
+      },
+      {
+        "label": "Scan for affiliate links",
+        "description": "Check this comment for affiliate links",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/scan-affiliate-links"
+      },
+      {
+        "label": "Appeal & whitelist domain",
+        "description": "Approve comment and temporarily whitelist matched domain",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/appeal-whitelist"
+      },
+      {
+        "label": "Approve content",
+        "description": "Approve this comment (undo removal)",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/approve-content"
+      },
+      {
+        "label": "Clear author strikes",
+        "description": "Clear Affiliate Shield strikes for this comment author",
+        "location": "comment",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/clear-strikes"
+      },
+      {
+        "label": "Self-check links",
+        "description": "Check this comment for affiliate links without taking action",
+        "location": "comment",
+        "forUserType": "user",
+        "endpoint": "/internal/menu/self-check"
+      },
+      {
+        "label": "Scan recent posts",
+        "description": "Scan recent posts for affiliate links",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/scan-recent-posts"
+      }
+    ]
+  },
+  "triggers": {
+    "onPostSubmit": "/internal/triggers/post-submit",
+    "onCommentSubmit": "/internal/triggers/comment-submit",
+    "onCommentCreate": "/internal/triggers/comment-create",
+    "onPostUpdate": "/internal/triggers/post-update",
+    "onCommentUpdate": "/internal/triggers/comment-update",
+    "onPostCreate": "/internal/triggers/post-create",
+    "onPostReport": "/internal/triggers/post-report",
+    "onCommentReport": "/internal/triggers/comment-report",
+    "onModAction": "/internal/triggers/mod-action",
+    "onAppInstall": "/internal/triggers/app-install",
+    "onAppUpgrade": "/internal/triggers/app-upgrade",
+    "onAutomoderatorFilterPost": "/internal/triggers/automod-filter-post",
+    "onAutomoderatorFilterComment": "/internal/triggers/automod-filter-comment"
+  },
+  "scheduler": {
+    "tasks": {
+      "scanRecentPosts": {
+        "endpoint": "/internal/scheduler/scan-recent-posts",
+        "cron": "0 4 * * *"
+      },
+      "weeklyDigest": {
+        "endpoint": "/internal/scheduler/weekly-digest",
+        "cron": "0 9 * * 1"
+      },
+      "processRetries": {
+        "endpoint": "/internal/scheduler/process-retries",
+        "cron": "*/15 * * * *"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "affiliate_shield_dev"
+  }
+}
